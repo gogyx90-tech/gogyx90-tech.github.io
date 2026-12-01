@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "valore.gcc",
+      "sha256_cert_fingerprints": [
+        "01:57:EB:0A:5A:88:45:18:7E:CB:27:01:CB:52:57:C0:9D:74:CF:54:9D:4F:C7:24:0F:55:2F:50:21:3E:1C:DC",
+        "2D:F0:FA:15:1E:3E:6B:7B:31:9E:AE:D2:DB:1D:12:ED:59:90:17:62:B5:16:01:15:F2:92:EC:5C:62:A4:DA:74",
+        "68:2A:49:5D:65:AB:08:50:47:C6:C4:91:52:FC:29:A1:2B:AD:CC:41:37:F5:80:29:99:05:D2:E9:E8:61:DE:0B"
+      ]
+    }
+  }
+]
