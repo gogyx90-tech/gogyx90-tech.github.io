@@ -35,11 +35,11 @@ footer{color:var(--muted);font-size:13px;margin-top:24px;text-align:center}
   <h1 id="titolo">Collezione condivisa</h1>
   <p class="sub" id="riepilogo">Caricamento…</p>
   <div class="box">
-    <a class="cta" href="https://play.google.com/store/apps/details?id=valore.gcc&amp;referrer=utm_source%3Dvalore_gcc%26utm_medium%3Dcondivisione%26utm_campaign%3Dpagina_collezione">Scarica Valore GCC</a>
-    <p class="nota">Con l'app vedi questa collezione con i prezzi Cardmarket di oggi e cosa ti manca. Se l'hai già, aggiornala: i link si aprono direttamente lì.</p>
+    <a class="cta" id="cta" href="https://play.google.com/store/apps/details?id=valore.gcc&amp;referrer=utm_source%3Dvalore_gcc%26utm_medium%3Dcondivisione%26utm_campaign%3Dpagina_collezione">Scarica Valore GCC</a>
+    <p class="nota" id="nota">Con l'app vedi questa collezione con i prezzi Cardmarket di oggi e cosa ti manca. Se l'hai già, aggiornala: i link si aprono direttamente lì.</p>
   </div>
   <div id="elenco"></div>
-  <footer>La collezione è scritta tutta nel link: questa pagina non la invia a nessun server.</footer>
+  <footer id="piede">La collezione è scritta tutta nel link: questa pagina non la invia a nessun server.</footer>
 </main>
 <script>
 (function () {
@@ -47,6 +47,41 @@ footer{color:var(--muted);font-size:13px;margin-top:24px;text-align:center}
   var LINGUE = { e: "EN", i: "IT", f: "FR", s: "ES", d: "DE", p: "PT", j: "JP" };
   var NOMI_GIOCO = { o: "One Piece", p: "Pokémon" };
   var MAX_BYTE = 200000, MAX_VOCI = 5000, MAX_DATI = 8000;
+  var TESTI = {
+    it: {
+      condivisa: "Collezione condivisa", di: "Collezione di ", caricamento: "Caricamento…",
+      scarica: "Scarica Valore GCC",
+      nota: "Con l'app vedi questa collezione con i prezzi Cardmarket di oggi e cosa ti manca. Se l'hai già, aggiornala: i link si aprono direttamente lì.",
+      piede: "La collezione è scritta tutta nel link: questa pagina non la invia a nessun server.",
+      nonValido: "Link non valido", altre: "Altre carte",
+      unaCarta: " carta diversa · ", carte: " carte diverse · ", unaCopia: " copia", copie: " copie",
+      vuoto: "Questo link non contiene nessuna collezione.", lungo: "Il link è troppo lungo.",
+      vecchio: "Il browser è troppo vecchio per leggere il link: aggiornalo, oppure apri il link con l'app Valore GCC.",
+      rotto: "Il link è incompleto o rovinato. Chiedi a chi te l'ha mandato di condividerlo di nuovo."
+    },
+    en: {
+      condivisa: "Shared collection", di: "", diFine: "'s collection", caricamento: "Loading…",
+      scarica: "Get Valore GCC",
+      nota: "With the app you see this collection with today's Cardmarket prices and what you're missing. If you already have it, update it: links open right there.",
+      piede: "The whole collection is written in the link: this page doesn't send it to any server.",
+      nonValido: "Invalid link", altre: "Other cards",
+      unaCarta: " unique card · ", carte: " unique cards · ", unaCopia: " copy", copie: " copies",
+      vuoto: "This link doesn't contain a collection.", lungo: "The link is too long.",
+      vecchio: "This browser is too old to read the link: update it, or open the link with the Valore GCC app.",
+      rotto: "The link is incomplete or damaged. Ask the person who sent it to share it again."
+    }
+  };
+  var lingueBrowser = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+  var L = String(lingueBrowser[0] || "en").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+  var T = TESTI[L];
+  function titoloDi(nome) { return nome ? (L === "it" ? T.di + nome : nome + T.diFine) : T.condivisa; }
+  document.documentElement.lang = L;
+  document.title = T.condivisa + " · Valore GCC";
+  document.getElementById("titolo").textContent = T.condivisa;
+  document.getElementById("riepilogo").textContent = T.caricamento;
+  document.getElementById("cta").textContent = T.scarica;
+  document.getElementById("nota").textContent = T.nota;
+  document.getElementById("piede").textContent = T.piede;
 
   function el(tag, cls, testo) {
     var n = document.createElement(tag);
@@ -55,7 +90,7 @@ footer{color:var(--muted);font-size:13px;margin-top:24px;text-align:center}
     return n;
   }
   function errore(msg) {
-    document.getElementById("titolo").textContent = "Link non valido";
+    document.getElementById("titolo").textContent = T.nonValido;
     document.getElementById("riepilogo").textContent = msg;
   }
   function daBase64Url(s) {
@@ -125,17 +160,17 @@ footer{color:var(--muted);font-size:13px;margin-top:24px;text-align:center}
   function mostra(c) {
     var gioco = NOMI_GIOCO[c.gioco];
     var nome = c.nome.trim();
-    document.title = (nome ? "Collezione di " + nome : "Collezione condivisa") + " · Valore GCC";
-    document.getElementById("titolo").textContent = nome ? "Collezione di " + nome : "Collezione condivisa";
+    document.title = titoloDi(nome) + " · Valore GCC";
+    document.getElementById("titolo").textContent = titoloDi(nome);
     var copie = c.voci.reduce(function (t, v) { return t + v.copie; }, 0);
     document.getElementById("riepilogo").textContent =
-      gioco + " · " + c.voci.length + (c.voci.length === 1 ? " carta diversa · " : " carte diverse · ") +
-      copie + (copie === 1 ? " copia" : " copie");
+      gioco + " · " + c.voci.length + (c.voci.length === 1 ? T.unaCarta : T.carte) +
+      copie + (copie === 1 ? T.unaCopia : T.copie);
     var gruppi = {};
     c.voci.forEach(function (v) { (gruppi[v.set] = gruppi[v.set] || []).push(v); });
     var elenco = document.getElementById("elenco");
     Object.keys(gruppi).sort().forEach(function (set) {
-      elenco.appendChild(el("h2", null, set || "Altre carte"));
+      elenco.appendChild(el("h2", null, set || T.altre));
       var ul = el("ul");
       gruppi[set].forEach(function (v) {
         var li = el("li");
@@ -149,16 +184,16 @@ footer{color:var(--muted);font-size:13px;margin-top:24px;text-align:center}
   }
   async function avvia() {
     var dati = location.hash.slice(1);
-    if (!dati) { errore("Questo link non contiene nessuna collezione."); return; }
-    if (dati.length > MAX_DATI) { errore("Il link è troppo lungo."); return; }
+    if (!dati) { errore(T.vuoto); return; }
+    if (dati.length > MAX_DATI) { errore(T.lungo); return; }
     if (typeof DecompressionStream === "undefined") {
-      errore("Il browser è troppo vecchio per leggere il link: aggiornalo, oppure apri il link con l'app Valore GCC.");
+      errore(T.vecchio);
       return;
     }
     try {
       mostra(leggi(await decomprimi(daBase64Url(dati))));
     } catch (e) {
-      errore("Il link è incompleto o rovinato. Chiedi a chi te l'ha mandato di condividerlo di nuovo.");
+      errore(T.rotto);
     }
   }
   avvia();
